@@ -52,7 +52,8 @@ export default function ProjectModal({ project, isOpen, onClose }: ProjectModalP
   // Translation helpers
   const getLocalizedText = (field: any) => {
     if (!field) return "";
-    return field[locale] || field.en || field;
+    if (typeof field === "string") return field;
+    return field[locale] || field.id || field.en || "";
   };
 
   const title = getLocalizedText(project.title);

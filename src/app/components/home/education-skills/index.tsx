@@ -3,6 +3,7 @@ import { getDataPath, getImgPath } from "@/utils/image";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { createClient } from "@/lib/supabase/client";
 
 const EducationSkills = () => {
   const { dict, locale } = useLanguage();
@@ -11,12 +12,34 @@ const EducationSkills = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const supabase = createClient();
+        if (supabase) {
+          const [{ data: eduData }, { data: skillData }] = await Promise.all([
+            supabase.from("education").select("*").order("sort_order", { ascending: true }),
+            supabase.from("skills").select("*").order("sort_order", { ascending: true }),
+          ]);
+
+          if (eduData && eduData.length > 0 && skillData && skillData.length > 0) {
+            setEductionData({
+              education: eduData.map((e) => ({
+                title: { id: e.title_id, en: e.title_en || e.title_id },
+                description: { id: e.description_id, en: e.description_en || e.description_id },
+              })),
+              skills: skillData.map((s) => ({
+                name: s.name,
+                icon: s.icon,
+              })),
+            });
+            return;
+          }
+        }
+
         const res = await fetch(getDataPath("/data/page-data.json"));
         if (!res.ok) throw new Error("Failed to fetch");
         const data = await res.json();
         setEductionData(data?.educationData);
       } catch (error) {
-        console.error("Error fetching services:", error);
+        console.error("Error fetching education/skills:", error);
       }
     };
 

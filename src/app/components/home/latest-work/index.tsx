@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import ProjectModal from "./ProjectModal";
+import { createClient } from "@/lib/supabase/client";
 
 const LatestWork = () => {
   const { dict, locale } = useLanguage();
@@ -16,12 +17,33 @@ const LatestWork = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const supabase = createClient();
+        if (supabase) {
+          const { data, error } = await supabase
+            .from("projects")
+            .select("*")
+            .eq("is_featured", true)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: false });
+
+          if (!error && data && data.length > 0) {
+            const formatted = data.map((item) => ({
+              ...item,
+              title: { id: item.title_id, en: item.title_en || item.title_id },
+              description: { id: item.description_id, en: item.description_en || item.description_id },
+              goals: { id: item.goals_id, en: item.goals_en || item.goals_id },
+            }));
+            setWorkData(formatted);
+            return;
+          }
+        }
+
         const res = await fetch(getDataPath("/data/work-data.json"));
         if (!res.ok) throw new Error("Failed to fetch");
         const data = await res.json();
         setWorkData(data?.workData);
       } catch (error) {
-        console.error("Error fetching services:", error);
+        console.error("Error fetching projects:", error);
       }
     };
 

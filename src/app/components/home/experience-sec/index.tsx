@@ -1,9 +1,42 @@
 "use client";
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from "@/app/context/LanguageContext";
+import { createClient } from "@/lib/supabase/client";
 
 const ExperienceSec = () => {
-    const { dict } = useLanguage();
+    const { dict, locale } = useLanguage();
+    const [experiences, setExperiences] = useState<any[]>(dict.experience.items);
+
+    useEffect(() => {
+        const fetchExperiences = async () => {
+            try {
+                const supabase = createClient();
+                if (supabase) {
+                    const { data, error } = await supabase
+                        .from("experiences")
+                        .select("*")
+                        .order("sort_order", { ascending: true });
+
+                    if (!error && data && data.length > 0) {
+                        const mapped = data.map((exp) => ({
+                            year: exp.year,
+                            title: exp.title,
+                            company: exp.company,
+                            type: exp.type || "Penuh Waktu",
+                            description: locale === "en" ? exp.description_en || exp.description_id : exp.description_id || exp.description_en,
+                        }));
+                        setExperiences(mapped);
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error("Error fetching experiences:", err);
+            }
+            setExperiences(dict.experience.items);
+        };
+
+        fetchExperiences();
+    }, [locale, dict.experience.items]);
 
     return (
         <section>
@@ -15,7 +48,7 @@ const ExperienceSec = () => {
                     </div>
 
                     <div className="space-y-7 md:space-y-12">
-                        {dict.experience.items.map((exp, index) => (
+                        {experiences.map((exp, index) => (
                             <div key={index} className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 md:gap-4 xl:gap-8 items-start relative">
                                 <div className="">
                                     <h3 className="font-bold mb-2 text-slate-900 dark:text-white">{exp.year}</h3>
@@ -23,8 +56,8 @@ const ExperienceSec = () => {
                                 </div>
 
                                 <div className=" relative">
-                                    {index < dict.experience.items.length && (
-                                        <div className={`absolute left-0 top-3 w-px ${index < dict.experience.items.length - 1 ? 'h-40' : 'h-30'} bg-softGray dark:bg-slate-700`}></div>
+                                    {index < experiences.length && (
+                                        <div className={`absolute left-0 top-3 w-px ${index < experiences.length - 1 ? 'h-40' : 'h-30'} bg-softGray dark:bg-slate-700`}></div>
                                     )}
 
                                     <div className="no-print absolute left-0 top-0 transform -translate-x-1/2">

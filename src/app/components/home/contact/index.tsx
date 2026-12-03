@@ -41,24 +41,47 @@ const Contact = () => {
   const handleSubmit = async (e: any) => {
     e.preventDefault();
 
-    fetch("https://formsubmit.co/ajax/dhandynuzirwan@gmail.com", {
-      method: "POST",
-      headers: { "Content-type": "application/json", "Accept": "application/json"},
-      body: JSON.stringify({
-        name: formData.name,
-        number: formData.number,
-        email: formData.email,
-        message: formData.message,
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        setSubmitted(data.success);
-        reset();
-      })
-      .catch((error) => {
-        console.log(error.message);
+    try {
+      // 1. Simpan pesan ke Database via API Route
+      await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name,
+          phone: formData.number,
+          email: formData.email,
+          message: formData.message,
+        }),
       });
+
+      // 2. Teruskan notifikasi email via formsubmit
+      fetch("https://formsubmit.co/ajax/dhandynuzirwan@gmail.com", {
+        method: "POST",
+        headers: { "Content-type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          name: formData.name,
+          number: formData.number,
+          email: formData.email,
+          message: formData.message,
+        }),
+      }).catch((err) => console.log("Email notification error:", err));
+
+      setSubmitted(true);
+      reset();
+    } catch (error: any) {
+      console.error("Submit contact error:", error);
+      // Fallback submit ke formsubmit saja jika API lokal terkendala
+      fetch("https://formsubmit.co/ajax/dhandynuzirwan@gmail.com", {
+        method: "POST",
+        headers: { "Content-type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(formData),
+      })
+        .then(() => {
+          setSubmitted(true);
+          reset();
+        })
+        .catch((err) => console.log(err));
+    }
   };
   const handleChange = (e: any) => {
     const { name, value } = e.target;
