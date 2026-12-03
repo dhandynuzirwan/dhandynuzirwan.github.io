@@ -15,6 +15,7 @@ import {
   X,
   LayoutDashboard,
   Sparkles,
+  UserCircle,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -62,6 +63,12 @@ export default function AdminLayout({
       href: "/admin",
       icon: LayoutDashboard,
       active: pathname === "/admin",
+    },
+    {
+      name: "Profil & Hero",
+      href: "/admin/profile",
+      icon: UserCircle,
+      active: pathname.startsWith("/admin/profile"),
     },
     {
       name: "Proyek & Portofolio",

@@ -1,14 +1,62 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { getImgPath } from "@/utils/image";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { createClient } from "@/lib/supabase/client";
+import { ProfileSettings } from "@/types/database";
 import WakatimeStats from "../wakatime-stats";
 import GithubContribution from "../github-calendar";
 
 const AboutMe = () => {
   const { dict, locale, setLocale } = useLanguage();
+  const [profile, setProfile] = useState<ProfileSettings | null>(null);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const supabase = createClient();
+      if (!supabase) return;
+      try {
+        const { data, error } = await supabase
+          .from("profile_settings")
+          .select("*")
+          .limit(1)
+          .maybeSingle();
+        if (!error && data) {
+          setProfile(data as ProfileSettings);
+        }
+      } catch (err) {
+        console.error("Failed to fetch about profile:", err);
+      }
+    };
+    fetchProfile();
+  }, []);
+
+  const gradText =
+    locale === "id"
+      ? profile?.about_grad_text_id || dict.about.gradText
+      : profile?.about_grad_text_en || dict.about.gradText;
+  const gradSub =
+    locale === "id"
+      ? profile?.about_grad_sub_id || dict.about.gradSub
+      : profile?.about_grad_sub_en || dict.about.gradSub;
+
+  const fallbackParagraphs = [
+    dict.about.desc1,
+    dict.about.desc2,
+    dict.about.desc3,
+    dict.about.desc4,
+    dict.about.desc5,
+  ];
+  const dbParagraphs =
+    locale === "id" ? profile?.about_paragraphs_id : profile?.about_paragraphs_en;
+  const paragraphs =
+    Array.isArray(dbParagraphs) && dbParagraphs.length > 0
+      ? dbParagraphs
+      : fallbackParagraphs;
+  const aboutImage = profile?.about_image || "/images/home/about-me/wisuda.JPG";
   return (
     <section className="py-20 md:py-32 relative bg-slate-50 dark:bg-slate-950 overflow-hidden print:py-8 print:bg-white">
       {/* Decorative Blur */}
@@ -35,7 +83,7 @@ const AboutMe = () => {
             className="w-full max-w-sm lg:w-[400px] aspect-[3/4] relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-200/50 dark:shadow-none bg-white dark:bg-slate-900 print:w-[150px] print:max-w-[150px] print:h-[200px] print:aspect-auto"
           >
             <Image
-              src={getImgPath("/images/home/about-me/wisuda.JPG")}
+              src={getImgPath(aboutImage)}
               alt="About Dhandy"
               fill
               className="object-cover hover:scale-105 transition-transform duration-700 print:relative print:object-contain"
@@ -55,29 +103,20 @@ const AboutMe = () => {
               <div className="absolute -top-6 -left-2 text-8xl text-slate-100 dark:text-slate-800 font-serif pointer-events-none">"</div>
               
               <p className="text-slate-600 dark:text-slate-300 text-lg md:text-xl leading-relaxed relative z-10 mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
-                <strong className="text-slate-900 dark:text-white font-semibold">{dict.about.gradText}</strong> {dict.about.gradSub}
+                <strong className="text-slate-900 dark:text-white font-semibold">{gradText}</strong> {gradSub}
               </p>
               
               <div className="max-h-[300px] overflow-y-auto pr-2 sm:pr-4 custom-scrollbar relative z-10">
-                <p className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed">
-                  {dict.about.desc1}
-                </p>
-                
-                <p className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed mt-5">
-                  {dict.about.desc2}
-                </p>
-
-                <p className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed mt-5">
-                  {dict.about.desc3}
-                </p>
-
-                <p className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed mt-5">
-                  {dict.about.desc4}
-                </p>
-
-                <p className="text-slate-600 dark:text-slate-400 text-lg leading-relaxed mt-5">
-                  {dict.about.desc5}
-                </p>
+                {paragraphs.map((paragraph, index) => (
+                  <p
+                    key={index}
+                    className={`text-slate-600 dark:text-slate-400 text-lg leading-relaxed ${
+                      index > 0 ? "mt-5" : ""
+                    }`}
+                  >
+                    {paragraph}
+                  </p>
+                ))}
               </div>
 
               <div className="mt-10 pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center gap-6 print:hidden">

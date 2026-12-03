@@ -1,12 +1,51 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { getImgPath } from "@/utils/image";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { createClient } from "@/lib/supabase/client";
+import { ProfileSettings } from "@/types/database";
 
 const HeroSection = () => {
-  const { dict } = useLanguage();
+  const { dict, locale } = useLanguage();
+  const [profile, setProfile] = useState<ProfileSettings | null>(null);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const supabase = createClient();
+      if (!supabase) return;
+      try {
+        const { data, error } = await supabase
+          .from("profile_settings")
+          .select("*")
+          .limit(1)
+          .maybeSingle();
+        if (!error && data) {
+          setProfile(data as ProfileSettings);
+        }
+      } catch (err) {
+        console.error("Failed to fetch hero profile:", err);
+      }
+    };
+    fetchProfile();
+  }, []);
+
+  const welcomeText =
+    locale === "id"
+      ? profile?.hero_welcome_id || dict.hero.welcome
+      : profile?.hero_welcome_en || dict.hero.welcome;
+  const imText =
+    locale === "id"
+      ? profile?.hero_im_id || dict.hero.im
+      : profile?.hero_im_en || dict.hero.im;
+  const roleText = profile?.hero_role || dict.hero.role;
+  const descText =
+    locale === "id"
+      ? profile?.hero_desc_id || dict.hero.description
+      : profile?.hero_desc_en || dict.hero.description;
+  const heroImage = profile?.hero_image || "/images/home/banner/banner-dhandy.png";
   const containerVariants: import("framer-motion").Variants = {
     hidden: { opacity: 0 },
     visible: {
@@ -46,12 +85,12 @@ const HeroSection = () => {
               <div className="flex items-center gap-3">
                 <span className="w-8 h-[2px] bg-primary rounded-full print:hidden"></span>
                 <span className="text-primary font-semibold tracking-widest uppercase text-sm">
-                  {dict.hero.welcome}
+                  {welcomeText}
                 </span>
               </div>
               <div className="flex items-center gap-4 md:gap-6 mt-2 print:mt-1">
                 <h1 className="text-5xl md:text-6xl xl:text-7xl font-bold tracking-tight text-slate-900 dark:text-white print:text-4xl">
-                  {dict.hero.im}
+                  {imText}
                 </h1>
                 <motion.div 
                   className="inline-block origin-[70%_70%] print:hidden"
@@ -68,7 +107,7 @@ const HeroSection = () => {
                 </motion.div>
               </div>
               <h2 className="text-3xl md:text-4xl xl:text-5xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-slate-700 to-slate-500 dark:from-slate-300 dark:to-slate-400 print:text-2xl print:text-slate-600">
-                {dict.hero.role}
+                {roleText}
               </h2>
             </motion.div>
             
@@ -76,7 +115,7 @@ const HeroSection = () => {
               variants={itemVariants}
               className="text-slate-500 dark:text-slate-400 text-lg md:text-xl font-normal max-w-xl leading-relaxed print:text-sm"
             >
-              {dict.hero.description}
+              {descText}
             </motion.p>
             
             <motion.div variants={itemVariants} className="flex flex-wrap gap-4 pt-4 print:hidden">
@@ -110,7 +149,7 @@ const HeroSection = () => {
               className="relative z-10 print:transform-none"
             >
               <Image
-                src={getImgPath("/images/home/banner/banner-dhandy.png")}
+                src={getImgPath(heroImage)}
                 alt="Dhandy Professional"
                 width={800}
                 height={800}

@@ -73,6 +73,30 @@ CREATE TABLE IF NOT EXISTS public.contact_messages (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Profile Settings Table (Konten Hero Section & About Me)
+CREATE TABLE IF NOT EXISTS public.profile_settings (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    hero_welcome_id TEXT,
+    hero_welcome_en TEXT,
+    hero_im_id TEXT,
+    hero_im_en TEXT,
+    hero_role TEXT,
+    hero_desc_id TEXT,
+    hero_desc_en TEXT,
+    hero_image TEXT,
+    about_grad_text_id TEXT,
+    about_grad_text_en TEXT,
+    about_grad_sub_id TEXT,
+    about_grad_sub_en TEXT,
+    about_paragraphs_id TEXT[] DEFAULT '{}',
+    about_paragraphs_en TEXT[] DEFAULT '{}',
+    about_image TEXT,
+    resume_url TEXT,
+    email TEXT,
+    phone TEXT,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- GRANT TABLE PRIVILEGES TO anon & authenticated
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
@@ -86,6 +110,7 @@ ALTER TABLE public.experiences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.skills ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.education ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.profile_settings ENABLE ROW LEVEL SECURITY;
 
 -- Drop existing policies if any
 DROP POLICY IF EXISTS "Public can view projects" ON public.projects;
@@ -103,12 +128,16 @@ DROP POLICY IF EXISTS "Admins can manage education" ON public.education;
 DROP POLICY IF EXISTS "Public can insert contact messages" ON public.contact_messages;
 DROP POLICY IF EXISTS "Admins can manage contact messages" ON public.contact_messages;
 
+DROP POLICY IF EXISTS "Public can view profile settings" ON public.profile_settings;
+DROP POLICY IF EXISTS "Admins can manage profile settings" ON public.profile_settings;
+
 -- Create Policies
 -- Read: Anyone can read projects, experiences, skills, education
 CREATE POLICY "Public can view projects" ON public.projects FOR SELECT USING (true);
 CREATE POLICY "Public can view experiences" ON public.experiences FOR SELECT USING (true);
 CREATE POLICY "Public can view skills" ON public.skills FOR SELECT USING (true);
 CREATE POLICY "Public can view education" ON public.education FOR SELECT USING (true);
+CREATE POLICY "Public can view profile settings" ON public.profile_settings FOR SELECT USING (true);
 
 -- Insert Contact Message: Anyone can submit message
 CREATE POLICY "Public can insert contact messages" ON public.contact_messages FOR INSERT WITH CHECK (true);
@@ -119,6 +148,7 @@ CREATE POLICY "Admins can manage experiences" ON public.experiences FOR ALL TO a
 CREATE POLICY "Admins can manage skills" ON public.skills FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admins can manage education" ON public.education FOR ALL TO authenticated USING (true) WITH CHECK (true);
 CREATE POLICY "Admins can manage contact messages" ON public.contact_messages FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admins can manage profile settings" ON public.profile_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- 4. STORAGE BUCKET CONFIGURATION
 INSERT INTO storage.buckets (id, name, public)
@@ -370,3 +400,51 @@ VALUES
 ('Tailwind CSS', '/images/home/education-skill/tailwind.svg', 'frontend', 4),
 ('Vite', '/images/home/education-skill/vite-icon.svg', 'tools', 5),
 ('Figma', '/images/home/education-skill/figma-icon.svg', 'design', 6);
+
+-- Profile Settings Seed (Hero & About Me)
+INSERT INTO public.profile_settings (
+    hero_welcome_id,
+    hero_welcome_en,
+    hero_im_id,
+    hero_im_en,
+    hero_role,
+    hero_desc_id,
+    hero_desc_en,
+    hero_image,
+    about_grad_text_id,
+    about_grad_text_en,
+    about_grad_sub_id,
+    about_grad_sub_en,
+    about_paragraphs_id,
+    about_paragraphs_en,
+    about_image
+)
+SELECT
+    'Selamat Datang di Portofolio Saya',
+    'Welcome to my Portfolio',
+    'Saya Dhandy',
+    'I''m Dhandy',
+    'Fullstack Developer & UI/UX Designer',
+    'Full Stack Developer dengan spesialisasi pada Laravel, React.js, Next.js, dan Tailwind CSS. Berpengalaman membangun aplikasi web enterprise (HRIS, CRM, ERP), RESTful API, integrasi sistem, dan database relasional terukur. Memiliki gairah untuk mengembangkan aplikasi yang efisien dan ramah pengguna dengan pondasi kuat di pengembangan backend dan desain UI/UX.',
+    'Full Stack Developer specializing in Laravel, React.js, Next.js, and Tailwind CSS. Experienced in building enterprise web applications (HRIS, CRM, ERP), RESTful APIs, system integrations, and scalable relational databases. Passionate about developing efficient, user-friendly applications with a strong foundation in backend development and UI/UX design.',
+    '/images/home/banner/banner-dhandy.png',
+    'Lulusan Informatika dari Universitas Ahmad Dahlan (IPK: 3.71 / 4.00)',
+    'Informatics Graduate from Ahmad Dahlan University (GPA: 3.71 / 4.00)',
+    'dengan rekam jejak yang kuat dalam Rekayasa Perangkat Lunak dan Desain UI/UX.',
+    'with a strong background in Software Engineering and UI/UX Design.',
+    ARRAY[
+        'Saya adalah seorang Full Stack Developer dengan pengalaman membangun aplikasi web end-to-end, sistem enterprise, dan solusi backend terukur menggunakan Laravel, PHP, React, JavaScript, dan Tailwind CSS. Saya berspesialisasi dalam mengembangkan Sistem Manajemen Perusahaan Terintegrasi, termasuk HRIS, CRM, dan ERP, dengan merancang RESTful API yang efisien, mengintegrasikan data antar sistem, dan membangun basis data relasional yang mendukung proses bisnis kompleks.',
+        'Saya memiliki pengalaman langsung dalam pengembangan backend, implementasi fitur, pemecahan masalah (troubleshooting), perbaikan bug, pengoptimalan performa aplikasi, dan kolaborasi pengembangan perangkat lunak menggunakan Git. Saya sangat menyukai penulisan kode yang bersih, mudah dikelola, serta membangun aplikasi yang aman dan terukur demi memberikan nilai bisnis yang handal.',
+        'Selain pengembangan backend, saya juga memiliki pondasi kuat dalam pengembangan frontend dan prinsip-prinsip UI/UX. Pengalaman saya sebagai juara kompetisi desain UI/UX tingkat nasional memungkinkan saya menciptakan aplikasi yang tidak hanya kuat secara teknis tetapi juga intuitif, aksesibel, dan mudah digunakan.',
+        'Selain keahlian teknis, saya aktif mengembangkan keterampilan kepemimpinan, komunikasi, dan kerja sama tim melalui peran sebagai Asisten Dosen, Asisten Laboratorium, staf administrasi universitas, serta anggota aktif Himpunan Mahasiswa Informatika. Pengalaman ini memperkuat kemampuan saya untuk berkolaborasi dalam tim multidisiplin, memecahkan masalah secara efektif, dan bertanggung jawab penuh atas proyek dari tahap perencanaan hingga peluncuran.',
+        'Saya selalu antusias untuk mempelajari teknologi baru, menghadapi tantangan, dan berkontribusi dalam membangun solusi perangkat lunak berdampak yang meningkatkan proses bisnis maupun pengalaman pengguna.'
+    ],
+    ARRAY[
+        'I am a Full Stack Developer with experience building end-to-end web applications, enterprise systems, and scalable backend solutions using Laravel, PHP, React, JavaScript, and Tailwind CSS. I specialize in developing Integrated Enterprise Management Systems, including HRIS, CRM, and ERP, by designing efficient RESTful APIs, integrating data across multiple systems, and building relational databases that support complex business processes.',
+        'I have hands-on experience in backend development, feature implementation, troubleshooting, bug fixing, application performance optimization, and collaborative software development using Git. I am passionate about writing clean, maintainable code and building secure, scalable applications that deliver reliable business value.',
+        'Beyond backend development, I also have a solid foundation in frontend development and UI/UX principles. My experience as a national UI/UX design competition winner enables me to create applications that are not only technically robust but also intuitive, accessible, and user-friendly.',
+        'In addition to technical expertise, I actively developed leadership, communication, and teamwork skills through roles as a Teaching Assistant, Laboratory Assistant, university administrative staff, and an active member of the Informatics Student Association. These experiences strengthened my ability to collaborate within multidisciplinary teams, solve problems effectively, and take ownership of projects from planning to deployment.',
+        'I am always eager to learn new technologies, embrace challenges, and contribute to building impactful software solutions that improve business processes and user experiences.'
+    ],
+    '/images/home/about-me/wisuda.JPG'
+WHERE NOT EXISTS (SELECT 1 FROM public.profile_settings);
