@@ -27,12 +27,9 @@ export default function AdminLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
-  // If this is the login page, render children directly without dashboard chrome
-  if (pathname === "/admin/login") {
-    return <>{children}</>;
-  }
-
   useEffect(() => {
+    if (pathname === "/admin/login") return;
+
     const checkUser = async () => {
       const supabase = createClient();
       if (supabase) {
@@ -43,7 +40,12 @@ export default function AdminLayout({
       }
     };
     checkUser();
-  }, []);
+  }, [pathname]);
+
+  // If this is the login page, render children directly without dashboard chrome
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
 
   const handleLogout = async () => {
     const supabase = createClient();

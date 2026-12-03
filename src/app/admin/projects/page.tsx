@@ -164,6 +164,19 @@ export default function AdminProjectsPage() {
     }
   };
 
+  const handleRemoveGalleryImage = (indexToRemove: number) => {
+    const updatedGallery = formData.gallery
+      .split("\n")
+      .map((g) => g.trim())
+      .filter(Boolean)
+      .filter((_, idx) => idx !== indexToRemove);
+
+    setFormData((prev) => ({
+      ...prev,
+      gallery: updatedGallery.join("\n"),
+    }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -531,25 +544,17 @@ export default function AdminProjectsPage() {
 
               {/* Thumbnail Image */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Foto Sampul (Thumbnail) *
-                </label>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <input
-                    type="text"
-                    required
-                    value={formData.image}
-                    onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                    placeholder="URL gambar atau /images/work/..."
-                    className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
-                  />
-                  <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white rounded-xl transition-colors shrink-0">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-semibold text-slate-300">
+                    Foto Sampul (Thumbnail) *
+                  </label>
+                  <label className="cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white rounded-xl transition-colors shrink-0">
                     {uploadingImage ? (
-                      <Loader2 size={14} className="animate-spin" />
+                      <Loader2 size={13} className="animate-spin" />
                     ) : (
-                      <Upload size={14} />
+                      <Upload size={13} />
                     )}
-                    <span>Upload Foto</span>
+                    <span>{formData.image ? "Ubah Sampul" : "Upload Foto"}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -557,6 +562,35 @@ export default function AdminProjectsPage() {
                       className="hidden"
                     />
                   </label>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div className="w-full sm:w-52 aspect-video rounded-xl overflow-hidden border border-slate-800 bg-slate-950 shrink-0 flex items-center justify-center">
+                    {formData.image ? (
+                      <img
+                        src={getImgPath(formData.image)}
+                        alt="Foto Sampul"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-xs text-slate-500 px-3 text-center">
+                        Belum ada foto sampul
+                      </span>
+                    )}
+                  </div>
+                  <div className="w-full flex-1 space-y-1.5">
+                    <input
+                      type="text"
+                      required
+                      value={formData.image}
+                      onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                      placeholder="URL gambar atau /images/work/..."
+                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
+                    />
+                    <p className="text-[11px] text-slate-500">
+                      Upload gambar baru atau masukkan URL / path gambar sampul secara manual.
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -567,11 +601,11 @@ export default function AdminProjectsPage() {
                     Deskripsi (Indonesia)
                   </label>
                   <textarea
-                    rows={3}
+                    rows={6}
                     value={formData.description_id}
                     onChange={(e) => setFormData({ ...formData, description_id: e.target.value })}
                     placeholder="Deskripsi singkat mengenai proyek ini..."
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
+                    className="w-full min-h-[140px] resize-y bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
@@ -579,11 +613,11 @@ export default function AdminProjectsPage() {
                     Deskripsi (English)
                   </label>
                   <textarea
-                    rows={3}
+                    rows={6}
                     value={formData.description_en}
                     onChange={(e) => setFormData({ ...formData, description_en: e.target.value })}
                     placeholder="Brief description of the project..."
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
+                    className="w-full min-h-[140px] resize-y bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
@@ -595,11 +629,11 @@ export default function AdminProjectsPage() {
                     Tujuan / Nilai Bisnis (Indonesia)
                   </label>
                   <textarea
-                    rows={2}
+                    rows={5}
                     value={formData.goals_id}
                     onChange={(e) => setFormData({ ...formData, goals_id: e.target.value })}
                     placeholder="Target dan tujuan bisnis yang dicapai..."
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
+                    className="w-full min-h-[120px] resize-y bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
                   />
                 </div>
                 <div>
@@ -607,23 +641,27 @@ export default function AdminProjectsPage() {
                     Goals / Impact (English)
                   </label>
                   <textarea
-                    rows={2}
+                    rows={5}
                     value={formData.goals_en}
                     onChange={(e) => setFormData({ ...formData, goals_en: e.target.value })}
                     placeholder="Project goals and impact..."
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
+                    className="w-full min-h-[120px] resize-y bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
               {/* Gallery List */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold text-slate-300">
-                    Foto Galeri / Screenshot (1 URL per baris)
+                    Foto Galeri / Screenshot
                   </label>
-                  <label className="cursor-pointer text-xs text-primary hover:underline flex items-center gap-1">
-                    <Upload size={12} />
+                  <label className="cursor-pointer text-xs text-primary hover:underline flex items-center gap-1.5">
+                    {uploadingImage ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : (
+                      <Upload size={12} />
+                    )}
                     <span>Upload ke Galeri</span>
                     <input
                       type="file"
@@ -633,13 +671,48 @@ export default function AdminProjectsPage() {
                     />
                   </label>
                 </div>
-                <textarea
-                  rows={3}
-                  value={formData.gallery}
-                  onChange={(e) => setFormData({ ...formData, gallery: e.target.value })}
-                  placeholder="/images/work/dashboard-1.png&#10;/images/work/dashboard-2.png"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-primary"
-                />
+
+                {(() => {
+                  const galleryItems = formData.gallery
+                    .split("\n")
+                    .map((g) => g.trim())
+                    .filter(Boolean);
+
+                  if (galleryItems.length === 0) {
+                    return (
+                      <div className="w-full rounded-xl border border-dashed border-slate-800 bg-slate-950/60 px-4 py-6 text-center text-xs text-slate-500">
+                        Belum ada foto galeri. Klik &quot;Upload ke Galeri&quot; untuk menambahkan gambar.
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      {galleryItems.map((imgUrl, index) => (
+                        <div
+                          key={`${imgUrl}-${index}`}
+                          className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex flex-col"
+                        >
+                          <div className="relative aspect-video w-full bg-slate-900 overflow-hidden">
+                            <img
+                              src={getImgPath(imgUrl)}
+                              alt={`Galeri ${index + 1}`}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGalleryImage(index)}
+                            className="w-full py-1.5 px-2 bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 border-t border-slate-800 transition-colors cursor-pointer"
+                          >
+                            <Trash2 size={13} />
+                            <span>Hapus</span>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Sort Order & Featured */}
