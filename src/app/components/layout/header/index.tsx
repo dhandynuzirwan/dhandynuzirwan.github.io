@@ -1,12 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Logo from "../logo";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { ThemeToggle } from "./theme-toggle";
 
 const Header = () => {
+    const pathname = usePathname();
     const { dict, locale, setLocale } = useLanguage();
+
+    if (pathname?.startsWith("/admin")) {
+        return null;
+    }
     
     const handleDownloadPDF = () => {
         window.print();
