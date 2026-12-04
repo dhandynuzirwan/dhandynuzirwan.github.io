@@ -106,6 +106,51 @@ export default function AdminExperiencesPage() {
     }
 
     try {
+      const targetOrder = Number(formData.sort_order);
+
+      const { data: currentList, error: listError } = await supabase
+        .from("experiences")
+        .select("id, sort_order")
+        .order("sort_order", { ascending: true });
+
+      if (listError) throw listError;
+
+      const existingItems = (currentList || []) as Array<{ id: string; sort_order: number }>;
+      const updates: Array<{ id: string; sort_order: number }> = [];
+
+      if (editingExp) {
+        const oldOrder = Number(editingExp.sort_order ?? 0);
+        if (targetOrder < oldOrder) {
+          for (const item of existingItems) {
+            if (item.id !== editingExp.id && item.sort_order >= targetOrder && item.sort_order < oldOrder) {
+              updates.push({ id: item.id, sort_order: item.sort_order + 1 });
+            }
+          }
+        } else if (targetOrder > oldOrder) {
+          for (const item of existingItems) {
+            if (item.id !== editingExp.id && item.sort_order > oldOrder && item.sort_order <= targetOrder) {
+              updates.push({ id: item.id, sort_order: item.sort_order - 1 });
+            }
+          }
+        }
+      } else {
+        for (const item of existingItems) {
+          if (item.sort_order >= targetOrder) {
+            updates.push({ id: item.id, sort_order: item.sort_order + 1 });
+          }
+        }
+      }
+
+      if (updates.length > 0) {
+        const results = await Promise.all(
+          updates.map((u) =>
+            supabase.from("experiences").update({ sort_order: u.sort_order }).eq("id", u.id)
+          )
+        );
+        const failed = results.find((r) => r.error);
+        if (failed?.error) throw failed.error;
+      }
+
       const payload = {
         year: formData.year,
         title: formData.title,
@@ -113,7 +158,7 @@ export default function AdminExperiencesPage() {
         type: formData.type,
         description_id: formData.description_id,
         description_en: formData.description_en || formData.description_id,
-        sort_order: Number(formData.sort_order),
+        sort_order: targetOrder,
       };
 
       if (editingExp) {
@@ -375,16 +420,22 @@ export default function AdminExperiencesPage() {
                 />
               </div>
 
-              <div className="w-36">
+              <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Urutan Tampil
                 </label>
-                <input
-                  type="number"
-                  value={formData.sort_order}
-                  onChange={(e) => setFormData({ ...formData, sort_order: Number(e.target.value) })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-primary"
-                />
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                  <input
+                    type="number"
+                    min={1}
+                    value={formData.sort_order}
+                    onChange={(e) => setFormData({ ...formData, sort_order: Number(e.target.value) })}
+                    className="w-36 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-primary"
+                  />
+                  <span className="text-[11px] text-slate-500">
+                    Jika diisi nomor urutan yang sudah ada, data lain akan bergeser otomatis.
+                  </span>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
